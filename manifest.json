@@ -1,0 +1,40 @@
+{
+  "name": "Expertises Judiciaires",
+  "short_name": "Expertises",
+  "description": "Gestion des dossiers d'expertises judiciaires",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1F3864",
+  "theme_color": "#1F3864",
+  "orientation": "portrait",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["productivity", "business"],
+  "shortcuts": [
+    {
+      "name": "Nouveau dossier",
+      "short_name": "Nouveau",
+      "url": "./index.html#nouveau",
+      "icons": [{ "src": "icons/icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Recherche rapide",
+      "short_name": "Recherche",
+      "url": "./index.html#recherche",
+      "icons": [{ "src": "icons/icon.svg", "sizes": "any" }]
+    }
+  ]
+}

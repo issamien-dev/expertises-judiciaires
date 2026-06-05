@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Expertises">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1F3864">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<title>Expertises Judiciaires</title>
+<style>
+:root{
+  --nav:#1F3864; --blue:#2E75B6; --orng:#ED7D31;
+  --red:#C00000;  --lred:#FFE8E8;
+  --grn:#2D6A2D;  --lgrn:#E8F5E9;
+  --yel:#E65100;  --lyel:#FFF3E0;
+  --lgry:#F4F6F9; --brd:#E2E8F0;
+  --txt:#1A202C;  --sub:#64748B;
+  --wht:#FFFFFF;  --card:#FFFFFF;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  --radius:16px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+     background:var(--lgry);color:var(--txt);
+     padding-top:calc(56px + var(--safe-top));
+     padding-bottom:calc(64px + var(--safe-bot));}
+
+/* ── Top bar ── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  padding:calc(var(--safe-top) + 10px) 16px 10px;
+  background:var(--nav);display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 12px rgba(0,0,0,.25);
+}
+.topbar-title{display:flex;flex-direction:column;gap:2px}
+.topbar-title h1{font-size:16px;font-weight:800;color:white}
+.topbar-title span{font-size:10px;color:rgba(255,255,255,.6);font-weight:400}
+.conn-pill{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:20px;
+  background:rgba(255,255,255,.12);
+  font-size:10px;font-weight:700;color:rgba(255,255,255,.8);
+  cursor:pointer;
+}
+.conn-pill .dot{width:7px;height:7px;border-radius:50%;background:#9ca3af;transition:background .3s}
+.conn-pill .dot.ok{background:#4ade80;box-shadow:0 0 6px #4ade80}
+.conn-pill .dot.err{background:#f87171}
+
+/* ── Bottom nav ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  display:flex;background:white;
+  padding:0 0 calc(var(--safe-bot)) 0;
+  border-top:1px solid var(--brd);
+  box-shadow:0 -2px 16px rgba(0,0,0,.08);
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:8px 4px 6px;cursor:pointer;transition:all .15s;
+  position:relative; user-select:none;
+}
+.nav-item .nav-icon{font-size:22px;line-height:1;transition:transform .2s}
+.nav-item .nav-lbl{font-size:9px;font-weight:600;color:#94a3b8;margin-top:2px;transition:color .2s}
+.nav-item.active .nav-lbl{color:var(--nav)}
+.nav-item.active .nav-icon{transform:scale(1.15)}
+.nav-item:active .nav-icon{transform:scale(.9)}
+.nav-badge{
+  position:absolute;top:5px;right:50%;transform:translateX(8px);
+  background:var(--red);color:white;font-size:9px;font-weight:800;
+  min-width:16px;height:16px;border-radius:8px;padding:0 4px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ── Pages ── */
+.page{display:none;min-height:100%;padding:14px 14px 4px}
+.page.active{display:block}
+
+/* ── Cards ── */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;
+      box-shadow:var(--shadow);margin-bottom:14px}
+.card-hdr{font-size:11px;font-weight:800;color:var(--sub);
+          text-transform:uppercase;letter-spacing:.7px;margin-bottom:13px;
+          display:flex;align-items:center;gap:6px}
+
+/* ── Hero card ── */
+.hero{
+  background:linear-gradient(135deg,var(--nav),var(--blue));
+  color:white;border-radius:var(--radius);padding:20px 18px;
+  margin-bottom:14px;box-shadow:0 4px 20px rgba(31,56,100,.3);
+}
+.hero h2{font-size:20px;font-weight:900;margin-bottom:4px}
+.hero p{font-size:12px;opacity:.75}
+
+/* ── KPI grid ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{
+  border-radius:12px;padding:12px 8px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.kpi .v{font-size:26px;font-weight:900;line-height:1}
+.kpi .l{font-size:9px;font-weight:700;opacity:.75;line-height:1.2}
+.kpi-navy{background:linear-gradient(135deg,var(--nav),var(--blue));color:white}
+.kpi-red {background:linear-gradient(135deg,#b71c1c,var(--red));color:white}
+.kpi-grn {background:linear-gradient(135deg,#1b5e20,var(--grn));color:white}
+.kpi-yel {background:linear-gradient(135deg,#bf360c,var(--yel));color:white}
+.kpi-purp{background:linear-gradient(135deg,#4a148c,#7b1fa2);color:white}
+.kpi-teal{background:linear-gradient(135deg,#006064,#00838f);color:white}
+
+/* ── Buttons ── */
+.btn{
+  width:100%;padding:14px 16px;border-radius:12px;border:none;
+  font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-bottom:10px;letter-spacing:.1px;
+}
+.btn:active{transform:scale(.97);opacity:.9}
+.btn:last-child{margin-bottom:0}
+.btn-nav {background:var(--nav);color:white;box-shadow:0 3px 12px rgba(31,56,100,.3)}
+.btn-grn {background:var(--grn);color:white;box-shadow:0 3px 12px rgba(45,106,45,.3)}
+.btn-orng{background:var(--orng);color:white;box-shadow:0 3px 12px rgba(237,125,49,.3)}
+.btn-red {background:var(--red);color:white;box-shadow:0 3px 12px rgba(192,0,0,.3)}
+.btn-blue{background:var(--blue);color:white;box-shadow:0 3px 12px rgba(46,117,182,.3)}
+.btn-ghost{background:transparent;border:2px solid var(--brd);color:var(--txt);box-shadow:none}
+.btn-sm{padding:10px 16px;font-size:13px;width:auto;margin-bottom:0}
+.btn-icon{font-size:18px;flex-shrink:0}
+
+/* ── Alert ── */
+.alert{
+  border-radius:12px;padding:13px 14px;margin-bottom:14px;
+  display:flex;align-items:flex-start;gap:10px;font-size:13px;font-weight:600;
+}
+.alert-red {background:var(--lred);color:#7f0000;border-left:4px solid var(--red)}
+.alert-yel {background:var(--lyel);color:#7a4100;border-left:4px solid var(--orng)}
+.alert-grn {background:var(--lgrn);color:#1b4a1b;border-left:4px solid var(--grn)}
+
+/* ── Dossier card ── */
+.dos-card{
+  background:white;border-radius:14px;padding:14px;
+  margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;
+  border-left:5px solid var(--brd);transition:transform .15s;
+  -webkit-user-select:none;
+}
+.dos-card:active{transform:scale(.98)}
+.dos-card.s-hors{border-left-color:var(--red);background:#fff8f8}
+.dos-card.s-urgent{border-left-color:var(--orng);background:#fffaf5}
+.dos-card.s-ok{border-left-color:var(--grn)}
+.dos-card.s-cloture{border-left-color:#9ca3af;opacity:.7}
+.dos-card.s-rapport{border-left-color:var(--blue)}
+.dos-num{font-size:15px;font-weight:800;color:var(--nav)}
+.dos-trib{font-size:11px;color:var(--sub);margin-top:2px}
+.dos-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+
+/* ── Badges ── */
+.badge{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;
+}
+.bdg-red {background:var(--lred); color:var(--red)}
+.bdg-grn {background:var(--lgrn); color:var(--grn)}
+.bdg-yel {background:var(--lyel); color:var(--yel)}
+.bdg-blue{background:#e3f0ff;     color:var(--blue)}
+.bdg-grey{background:#f1f5f9;     color:#64748b}
+.bdg-orng{background:#fff3e0;     color:#c04a00}
+
+/* ── Filter bar ── */
+.filter-scroll{
+  display:flex;gap:7px;overflow-x:auto;margin-bottom:12px;
+  padding-bottom:4px;-webkit-overflow-scrolling:touch;
+}
+.filter-scroll::-webkit-scrollbar{display:none}
+.fchip{
+  flex-shrink:0;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;
+  border:2px solid var(--brd);background:white;cursor:pointer;transition:all .15s;
+  white-space:nowrap;color:var(--sub);
+}
+.fchip.on{background:var(--nav);color:white;border-color:var(--nav)}
+.trib-chip{flex-shrink:0;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;border:none}
+.tc-all{background:var(--nav);color:white}
+.tc-sefrou{background:#e8eaf6;color:#3949ab}
+.tc-fes{background:#fff3e0;color:#e65100}
+.tc-taza{background:#e8f5e9;color:#1b5e20}
+.tc-guercif{background:#f3e5f5;color:#6a1b9a}
+.trib-chip.on{box-shadow:0 2px 8px rgba(0,0,0,.2);filter:brightness(.88)}
+
+/* ── Forms ── */
+.form-grp{margin-bottom:14px}
+.form-grp label{display:block;font-size:12px;font-weight:700;color:var(--nav);margin-bottom:6px}
+.form-grp label .hint{font-weight:400;color:var(--sub);font-size:11px}
+.input{
+  width:100%;padding:13px 14px;border:2px solid var(--brd);border-radius:11px;
+  font-size:15px;background:white;outline:none;transition:border-color .2s;
+  -webkit-appearance:none;color:var(--txt);
+}
+.input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(46,117,182,.12)}
+.input:disabled{background:#f8fafc;color:#94a3b8}
+select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231F3864' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+textarea.input{resize:none;min-height:70px}
+.input-row{display:flex;gap:8px}
+.input-row .input{flex:1}
+
+/* ── Detail view ── */
+.detail-hdr{
+  background:linear-gradient(135deg,var(--nav),var(--blue));color:white;
+  padding:18px;border-radius:14px;margin-bottom:14px;
+}
+.detail-hdr h2{font-size:20px;font-weight:900}
+.detail-hdr p{font-size:12px;opacity:.7;margin-top:3px}
+
+.d-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--brd);
+}
+.d-row:last-child{border-bottom:none}
+.d-lbl{font-size:12px;color:var(--sub);font-weight:500}
+.d-val{font-size:13px;font-weight:700;color:var(--txt);text-align:right;max-width:60%}
+.d-val.red{color:var(--red)} .d-val.grn{color:var(--grn)}
+.d-val.yel{color:var(--yel)} .d-val.blue{color:var(--blue)}
+.d-val.grey{color:#94a3b8}
+
+/* ── Toggle switch ── */
+.toggle-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 0;border-bottom:1px solid var(--brd);cursor:pointer;
+}
+.toggle-row .lbl{font-size:13px;font-weight:600;color:var(--txt)}
+.toggle-row .sub{font-size:11px;color:var(--sub);margin-top:1px}
+.sw{width:50px;height:28px;background:#cbd5e1;border-radius:14px;position:relative;transition:background .25s;flex-shrink:0}
+.sw::after{content:'';position:absolute;width:22px;height:22px;background:white;border-radius:50%;top:3px;left:3px;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.sw.on{background:var(--grn)}
+.sw.on::after{transform:translateX(22px)}
+.locked-msg{background:#f8fafc;border-radius:10px;padding:13px;text-align:center;color:#94a3b8;font-size:13px;margin:6px 0}
+
+/* ── Search ── */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-wrap .s-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:18px;pointer-events:none}
+.search-wrap input{padding-left:42px}
+
+/* ── Synthèse ── */
+.trib-card{
+  border-radius:14px;padding:14px;margin-bottom:12px;
+  background:white;box-shadow:var(--shadow);
+}
+.trib-card-hdr{font-size:13px;font-weight:800;margin-bottom:11px}
+.trib-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trib-kpi{
+  padding:11px 8px;border-radius:10px;text-align:center;
+  display:flex;flex-direction:column;gap:3px;
+}
+.trib-kpi .v{font-size:22px;font-weight:900;line-height:1}
+.trib-kpi .l{font-size:10px;color:var(--sub)}
+
+/* ── Config screen ── */
+.cfg-step{
+  display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--brd);
+}
+.cfg-step:last-child{border-bottom:none}
+.cfg-num{
+  width:26px;height:26px;border-radius:50%;background:var(--nav);
+  color:white;font-size:12px;font-weight:800;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.cfg-text{font-size:13px;color:var(--txt);line-height:1.6;flex:1}
+.cfg-code{
+  display:block;background:#1e293b;color:#93c5fd;
+  padding:8px 12px;border-radius:8px;margin:6px 0;
+  font-size:12px;font-family:monospace;word-break:break-all;
+}
+
+/* ── Toast ── */
+#toast{
+  position:fixed;bottom:calc(76px + var(--safe-bot));left:14px;right:14px;
+  background:#1e293b;color:white;padding:13px 18px;border-radius:14px;
+  font-size:13px;font-weight:600;z-index:999;text-align:center;
+  box-shadow:0 4px 24px rgba(0,0,0,.3);
+  transform:translateY(20px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.ok{background:var(--grn)}
+#toast.err{background:var(--red)}
+#toast.warn{background:#c04a00}
+
+/* ── Spinner ── */
+.spinner{text-align:center;padding:40px 20px;color:var(--sub);font-size:13px}
+.spinner::before{
+  content:'';display:block;width:34px;height:34px;
+  border:3px solid #e2e8f0;border-top-color:var(--blue);
+  border-radius:50%;animation:spin .8s linear infinite;
+  margin:0 auto 14px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:50px 20px;color:var(--sub)}
+.empty .ei{font-size:52px;margin-bottom:12px;display:block}
+.empty p{font-size:14px}
+
+/* ── Install banner ── */
+#install-banner{
+  background:linear-gradient(135deg,#1b5e20,var(--grn));
+  color:white;border-radius:14px;padding:14px 16px;
+  margin-bottom:14px;display:none;
+  align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:0 4px 16px rgba(45,106,45,.3);
+}
+#install-banner .txt{flex:1;font-size:13px;line-height:1.4}
+#install-banner .txt b{display:block;font-size:14px;margin-bottom:3px}
+#install-banner button{flex-shrink:0;background:white;color:var(--grn);
+  border:none;padding:9px 16px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer}
+#install-banner .close{cursor:pointer;opacity:.7;font-size:18px;flex-shrink:0}
+
+/* ── Back button ── */
+.back-btn{
+  display:flex;align-items:center;gap:6px;color:var(--blue);
+  font-size:14px;font-weight:700;cursor:pointer;margin-bottom:14px;
+  background:none;border:none;padding:0;
+}
+.back-btn:active{opacity:.7}
+
+/* ── Section separator ── */
+.sep{height:8px}
+.sec-label{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- ── Top bar ─────────────────────────────────────────────── -->
+<div class="topbar">
+  <div class="topbar-title">
+    <h1>⚖️ Expertises Judiciaires</h1>
+    <span id="topbar-sub">Chargement...</span>
+  </div>
+  <div class="conn-pill" onclick="showPage('config')">
+    <div class="dot" id="conn-dot"></div>
+    <span id="conn-lbl">...</span>
+  </div>
+</div>
+
+<!-- ── Install banner ──────────────────────────────────────── -->
+<div id="install-banner">
+  <div class="txt">
+    <b>📲 Installer l'application</b>
+    Accès direct depuis l'écran d'accueil
+  </div>
+  <button onclick="installApp()">Installer</button>
+  <span class="close" onclick="dismissInstall()">✕</span>
+</div>
+
+<!-- ── Toast ───────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE : ACCUEIL
+     ════════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-accueil">
+  <div id="alert-zone"></div>
+
+  <div class="hero">
+    <h2 id="hero-date">Bienvenue</h2>
+    <p id="hero-sub">Chargement des données...</p>
+  </div>
+
+  <div class="card" id="kpi-card">
+    <div class="card-hdr">📈 Vue d'ensemble</div>
+    <div class="kpi-grid" id="kpi-grid"><div class="spinner"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">⚡ Actions</div>
+    <button class="btn btn-nav" onclick="goTo('nouveau')">
+      <span class="btn-icon">➕</span> Nouveau dossier
+    </button>
+    <button class="btn btn-blue" onclick="goTo('recherche')">
+      <span class="btn-icon">🔍</span> Vérifier un dossier
+    </button>
+    <button class="btn btn-ghost" onclick="goTo('dossiers')">
+      <span class="btn-icon">📁</span> Tous les dossiers
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE : DOSSIERS
+     ════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-dossiers">
+  <div class="filter-scroll" id="trib-bar">
+    <div class="trib-chip tc-all on" onclick="setTrib('all',this)">Tous</div>
+    <div class="trib-chip tc-sefrou"  onclick="setTrib('TPI Sefrou',this)">Sefrou</div>
+    <div class="trib-chip tc-fes"     onclick="setTrib('TPI Fès',this)">Fès</div>
+    <div class="trib-chip tc-taza"    onclick="setTrib('TPI Taza',this)">Taza</div>
+    <div class="trib-chip tc-guercif" onclick="setTrib('TPI Guercif',this)">Guercif</div>
+  </div>
+  <div class="filter-scroll" id="status-bar">
+    <div class="fchip on" onclick="setStat('all',this)">Tous</div>
+    <div class="fchip" onclick="setStat('HORS DÉLAI',this)">🔴 Hors délai</div>
+    <div class="fchip" onclick="setStat('URGENT',this)">🟡 Urgent</div>
+    <div class="fchip" onclick="setStat('EN COURS',this)">🟢 En cours</div>
+    <div class="fchip" onclick="setStat('RAPPORT DÉPOSÉ',this)">📋 Rapport ok</div>
+    <div class="fchip" onclick="setStat('CLÔTURÉ',this)">✅ Clôturé</div>
+  </div>
+  <div id="list-count" style="font-size:11px;color:var(--sub);margin-bottom:10px"></div>
+  <div id="dossiers-list"><div class="spinner"></div></div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE : RECHERCHE
+     ════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-recherche">
+  <div class="card">
+    <div class="card-hdr">🔍 Vérification rapide</div>
+    <div class="form-grp">
+      <label>Numéro de dossier</label>
+      <div class="search-wrap" style="margin:0">
+        <span class="s-icon">🔍</span>
+        <input type="text" class="input" id="srch-input"
+               placeholder="ex: 112/2402/2026"
+               oninput="onSearch()" autocomplete="off"
+               autocorrect="off" autocapitalize="off"
+               style="padding-left:42px">
+      </div>
+    </div>
+    <button class="btn btn-nav" onclick="doSearch()">
+      <span class="btn-icon">🔍</span> Vérifier
+    </button>
+  </div>
+  <div id="srch-result"></div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE : NOUVEAU DOSSIER
+     ════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-nouveau">
+  <div class="card">
+    <div class="card-hdr">➕ Nouveau dossier</div>
+
+    <div class="form-grp">
+      <label>Numéro de dossier <span style="color:var(--red)">*</span></label>
+      <input type="text" class="input" id="n-num" placeholder="112/2402/2026"
+             autocomplete="off" autocorrect="off">
+    </div>
+    <div class="form-grp">
+      <label>Tribunal <span style="color:var(--red)">*</span></label>
+      <select class="input" id="n-trib">
+        <option value="">— Choisir —</option>
+        <option>TPI Sefrou</option><option>TPI Fès</option>
+        <option>TPI Taza</option><option>TPI Guercif</option>
+      </select>
+    </div>
+    <div class="form-grp">
+      <label>Date de réception <span style="color:var(--red)">*</span></label>
+      <input type="date" class="input" id="n-rec" onchange="autoEch()">
+    </div>
+    <div class="form-grp">
+      <label>Date d'échéance <span class="hint">(auto : +15 jours)</span></label>
+      <input type="date" class="input" id="n-ech">
+    </div>
+    <div class="form-grp">
+      <label>Honoraire (MAD) <span class="hint">(optionnel)</span></label>
+      <input type="number" class="input" id="n-hon" placeholder="0" min="0" step="50">
+    </div>
+    <div class="form-grp">
+      <label>Convocation requise ?</label>
+      <select class="input" id="n-conv" onchange="toggleConvField()">
+        <option value="NON">NON</option>
+        <option value="OUI">OUI</option>
+      </select>
+    </div>
+    <div class="form-grp" id="n-conv-etat-grp" style="display:none">
+      <label>État des convocations</label>
+      <select class="input" id="n-conv-etat">
+        <option value="">Non défini</option>
+        <option value="Non envoyées">Non envoyées</option>
+        <option value="Envoyées">Envoyées</option>
+      </select>
+    </div>
+    <div class="form-grp">
+      <label>Observations</label>
+      <textarea class="input" id="n-obs" placeholder="Remarques éventuelles..."></textarea>
+    </div>
+
+    <button class="btn btn-grn" onclick="submitNew()">
+      <span class="btn-icon">✅</span> Enregistrer
+    </button>
+    <button class="btn btn-ghost" onclick="resetNew()">
+      <span class="btn-icon">🔄</span> Réinitialiser
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE : SYNTHÈSE
+     ════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-synthese">
+  <div id="synthese-content"><div class="spinner"></div></div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE : DÉTAIL (overlay)
+     ════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-detail">
+  <button class="back-btn" onclick="back()">
+    ← Retour
+  </button>
+  <div id="detail-content"><div class="spinner"></div></div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE : CONFIG
+     ════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-config">
+  <button class="back-btn" onclick="back()">← Retour</button>
+
+  <div class="card">
+    <div class="card-hdr">⚙️ Configuration</div>
+    <div class="form-grp">
+      <label>URL Google Apps Script</label>
+      <textarea class="input" id="cfg-url" rows="3"
+        placeholder="https://script.google.com/macros/s/.../exec"
+        style="font-size:12px;word-break:break-all"></textarea>
+    </div>
+    <button class="btn btn-nav" onclick="saveConfig()">
+      <span class="btn-icon">💾</span> Enregistrer
+    </button>
+    <button class="btn btn-blue" onclick="testCfg()">
+      <span class="btn-icon">🔌</span> Tester la connexion
+    </button>
+    <div id="cfg-test"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">📋 Installation Google Apps Script</div>
+    <div class="cfg-step">
+      <div class="cfg-num">1</div>
+      <div class="cfg-text">
+        Créez un Google Sheet sur <b>sheets.google.com</b><br>
+        Nommez-le : <em>"Expertises Judiciaires DB"</em>
+      </div>
+    </div>
+    <div class="cfg-step">
+      <div class="cfg-num">2</div>
+      <div class="cfg-text">
+        Copiez l'<b>ID du classeur</b> depuis l'URL :<br>
+        <code class="cfg-code">…/spreadsheets/d/<b>[VOTRE_ID]</b>/edit</code>
+      </div>
+    </div>
+    <div class="cfg-step">
+      <div class="cfg-num">3</div>
+      <div class="cfg-text">
+        Allez sur <b>script.google.com</b> → Nouveau projet<br>
+        Collez le code du fichier <em>google_apps_script.js</em><br>
+        Remplacez <code>REMPLACER_PAR_VOTRE_ID</code> par votre ID
+      </div>
+    </div>
+    <div class="cfg-step">
+      <div class="cfg-num">4</div>
+      <div class="cfg-text">
+        Cliquez <b>Déployer → Nouveau déploiement</b><br>
+        Type : <em>Application Web</em><br>
+        Accès : <em>Tout le monde</em><br>
+        Copiez l'URL générée → collez-la ci-dessus
+      </div>
+    </div>
+    <div class="cfg-step">
+      <div class="cfg-num">5</div>
+      <div class="cfg-text">
+        Testez la connexion → <b>C'est prêt !</b> 🎉
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Bottom nav ───────────────────────────────────────────── -->
+<nav class="bottom-nav">
+  <div class="nav-item active" id="nav-accueil" onclick="goTo('accueil')">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-lbl">Accueil</span>
+  </div>
+  <div class="nav-item" id="nav-dossiers" onclick="goTo('dossiers')">
+    <span class="nav-icon">📁</span>
+    <span class="nav-lbl">Dossiers</span>
+    <div class="nav-badge" id="badge-hors" style="display:none">!</div>
+  </div>
+  <div class="nav-item" id="nav-nouveau" onclick="goTo('nouveau')" style="position:relative">
+    <div style="position:absolute;top:4px;width:44px;height:44px;background:var(--nav);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(31,56,100,.4)">
+      <span style="font-size:22px">➕</span>
+    </div>
+    <span class="nav-icon" style="opacity:0">➕</span>
+    <span class="nav-lbl">Nouveau</span>
+  </div>
+  <div class="nav-item" id="nav-recherche" onclick="goTo('recherche')">
+    <span class="nav-icon">🔍</span>
+    <span class="nav-lbl">Vérifier</span>
+  </div>
+  <div class="nav-item" id="nav-synthese" onclick="goTo('synthese')">
+    <span class="nav-icon">📊</span>
+    <span class="nav-lbl">Synthèse</span>
+  </div>
+</nav>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════
+let GAS_URL    = localStorage.getItem('gas_url') || '';
+let allDos     = [];
+let curTrib    = 'all';
+let curStat    = 'all';
+let curPage    = 'accueil';
+let prevPage   = 'accueil';
+let deferredPrompt = null;
+
+// ════════════════════════════════════════════════════════════════
+// SERVICE WORKER & PWA INSTALL
+// ════════════════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('install_dismissed')) {
+    document.getElementById('install-banner').style.display = 'flex';
+  }
+});
+
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('install-banner').style.display = 'none';
+  });
+}
+
+function dismissInstall() {
+  document.getElementById('install-banner').style.display = 'none';
+  localStorage.setItem('install_dismissed', '1');
+}
+
+window.addEventListener('appinstalled', () => {
+  toast('✅ Application installée !', 'ok');
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+// Handle hash shortcuts (from manifest shortcuts)
+window.addEventListener('load', () => {
+  const hash = location.hash.replace('#','');
+  if (hash === 'nouveau' || hash === 'recherche') goTo(hash);
+});
+
+// ════════════════════════════════════════════════════════════════
+// API
+// ════════════════════════════════════════════════════════════════
+async function api(params, body=null) {
+  if (!GAS_URL) throw new Error('URL non configurée');
+  if (body) {
+    const r = await fetch(GAS_URL, {
+      method:'POST', mode:'cors',
+      headers:{'Content-Type':'text/plain'},  // GAS requires text/plain for CORS
+      body: JSON.stringify(body)
+    });
+    return r.json();
+  } else {
+    const qs = new URLSearchParams(params).toString();
+    const r  = await fetch(`${GAS_URL}?${qs}`, {mode:'cors'});
+    return r.json();
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════════════
+let toastTimer;
+function toast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 3500);
+}
+
+function fmtDate(s) {
+  if (!s) return '—';
+  try {
+    const d = new Date(s + 'T00:00:00');
+    return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  } catch { return s; }
+}
+
+function fmtMoney(v) {
+  if (v === null || v === undefined || v === '') return '—';
+  return Number(v).toLocaleString('fr-FR') + ' MAD';
+}
+
+function statusClass(s) {
+  if (s === 'HORS DÉLAI')     return 's-hors';
+  if (s === 'URGENT')         return 's-urgent';
+  if (s === 'CLÔTURÉ')        return 's-cloture';
+  if (s === 'RAPPORT DÉPOSÉ') return 's-rapport';
+  return 's-ok';
+}
+
+function statusBadge(d) {
+  const s=d.statut, j=d.jours_restants;
+  if (s==='CLÔTURÉ')         return `<span class="badge bdg-grey">✅ Clôturé</span>`;
+  if (s==='RAPPORT DÉPOSÉ')  return `<span class="badge bdg-blue">📋 Rapport déposé</span>`;
+  if (s==='HORS DÉLAI')      return `<span class="badge bdg-red">🔴 Hors délai (${Math.abs(j)}j)</span>`;
+  if (s==='URGENT')          return `<span class="badge bdg-yel">🟡 Urgent — ${j}j</span>`;
+  return `<span class="badge bdg-grn">🟢 ${j} jours</span>`;
+}
+
+function tribColor(t) {
+  if (t.includes('Sefrou'))  return '#3949ab';
+  if (t.includes('Fès'))     return '#e65100';
+  if (t.includes('Taza'))    return '#1b5e20';
+  if (t.includes('Guercif')) return '#6a1b9a';
+  return '#1F3864';
+}
+
+// ════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════════════
+function goTo(p) {
+  prevPage = curPage;
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const ni = document.getElementById('nav-'+p);
+  if (ni) ni.classList.add('active');
+  curPage = p;
+  window.scrollTo(0,0);
+
+  if (p==='accueil')  loadAccueil();
+  if (p==='dossiers') loadDossiers();
+  if (p==='synthese') loadSynthese();
+}
+
+function back() { goTo(prevPage); }
+
+function showPage(p) { goTo(p); }
+
+// ════════════════════════════════════════════════════════════════
+// CONNECTION CHECK
+// ════════════════════════════════════════════════════════════════
+async function checkConn() {
+  const dot = document.getElementById('conn-dot');
+  const lbl = document.getElementById('conn-lbl');
+  if (!GAS_URL) {
+    dot.className = 'dot err';
+    lbl.textContent = 'Config';
+    document.getElementById('topbar-sub').textContent = 'Configurer le serveur';
+    return false;
+  }
+  try {
+    const d = await api({action:'ping'});
+    dot.className = 'dot ok';
+    lbl.textContent = 'Connecté';
+    document.getElementById('topbar-sub').textContent = `Google Sheets — ${d.date||''}`;
+    return true;
+  } catch {
+    dot.className = 'dot err';
+    lbl.textContent = 'Hors ligne';
+    document.getElementById('topbar-sub').textContent = 'Vérifier la connexion';
+    return false;
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// ACCUEIL
+// ════════════════════════════════════════════════════════════════
+async function loadAccueil() {
+  const today = new Date();
+  document.getElementById('hero-date').textContent =
+    today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  if (!GAS_URL) {
+    document.getElementById('hero-sub').textContent = '⚙️ Configurez le serveur pour commencer';
+    document.getElementById('kpi-grid').innerHTML =
+      `<div style="grid-column:1/-1;text-align:center;padding:16px;color:var(--sub);font-size:13px">
+        <button class="btn btn-nav btn-sm" onclick="goTo('config')" style="display:inline-flex;margin:0">
+          ⚙️ Configurer Google Apps Script
+        </button>
+      </div>`;
+    return;
+  }
+
+  try {
+    const data = await api({action:'synthese'});
+    const g    = data.global;
+
+    document.getElementById('hero-sub').textContent =
+      `${g.total} dossiers — ${g.hors_delai} hors délai — ${g.urgents} urgents`;
+
+    // Alert zone
+    let alertHtml = '';
+    if (g.hors_delai > 0)
+      alertHtml += `<div class="alert alert-red">⚠️ ${g.hors_delai} dossier(s) HORS DÉLAI</div>`;
+    if (g.urgents > 0)
+      alertHtml += `<div class="alert alert-yel">🟡 ${g.urgents} dossier(s) urgent(s) — moins de 3 jours</div>`;
+    document.getElementById('alert-zone').innerHTML = alertHtml;
+
+    document.getElementById('kpi-grid').innerHTML = `
+      <div class="kpi kpi-navy"><div class="v">${g.total}</div><div class="l">Total</div></div>
+      <div class="kpi kpi-red"><div class="v">${g.hors_delai}</div><div class="l">Hors délai</div></div>
+      <div class="kpi kpi-grn"><div class="v">${g.rapports_deposes}</div><div class="l">Rapports</div></div>
+      <div class="kpi kpi-yel"><div class="v">${g.urgents}</div><div class="l">Urgents</div></div>
+      <div class="kpi kpi-purp"><div class="v">${g.finalises}</div><div class="l">Finalisés</div></div>
+      <div class="kpi kpi-teal"><div class="v">${g.taux_finalisation}%</div><div class="l">Taux</div></div>
+    `;
+
+    // Badge hors délai
+    const badge = document.getElementById('badge-hors');
+    badge.style.display = g.hors_delai > 0 ? 'flex' : 'none';
+    badge.textContent   = g.hors_delai;
+
+  } catch(e) {
+    document.getElementById('hero-sub').textContent = '❌ Erreur de connexion';
+    document.getElementById('kpi-grid').innerHTML =
+      `<div style="grid-column:1/-1;text-align:center;color:var(--red);padding:16px;font-size:13px">
+        Impossible de contacter Google Apps Script
+      </div>`;
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// DOSSIERS LIST
+// ════════════════════════════════════════════════════════════════
+async function loadDossiers() {
+  document.getElementById('dossiers-list').innerHTML = '<div class="spinner"></div>';
+  try {
+    const data = await api({action:'list'});
+    allDos = data.dossiers || [];
+    renderList();
+  } catch {
+    document.getElementById('dossiers-list').innerHTML =
+      '<div class="empty"><span class="ei">📡</span><p>Serveur inaccessible</p></div>';
+  }
+}
+
+function setTrib(t, el) {
+  curTrib = t;
+  document.querySelectorAll('#trib-bar .trib-chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  renderList();
+}
+
+function setStat(s, el) {
+  curStat = s;
+  document.querySelectorAll('#status-bar .fchip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  renderList();
+}
+
+function renderList() {
+  let list = allDos;
+  if (curTrib !== 'all') list = list.filter(d => d.tribunal === curTrib);
+  if (curStat !== 'all') list = list.filter(d => d.statut   === curStat);
+
+  document.getElementById('list-count').textContent =
+    `${list.length} dossier${list.length!==1?'s':''} affiché${list.length!==1?'s':''}`;
+
+  if (!list.length) {
+    document.getElementById('dossiers-list').innerHTML =
+      '<div class="empty"><span class="ei">📂</span><p>Aucun dossier</p></div>';
+    return;
+  }
+
+  const order = {'HORS DÉLAI':0,'URGENT':1,'EN COURS':2,'RAPPORT DÉPOSÉ':3,'CLÔTURÉ':4};
+  list = [...list].sort((a,b) =>
+    (order[a.statut]??5) - (order[b.statut]??5) || (a.jours_restants??9999)-(b.jours_restants??9999)
+  );
+
+  document.getElementById('dossiers-list').innerHTML = list.map(d => `
+    <div class="dos-card ${statusClass(d.statut)}" onclick="openDetail('${d.numero}')">
+      <div class="dos-num">${d.numero}</div>
+      <div class="dos-trib" style="color:${tribColor(d.tribunal)}">${d.tribunal}</div>
+      <div class="dos-meta">
+        ${statusBadge(d)}
+        ${d.rapport_depose==='OUI'
+          ?'<span class="badge bdg-grn">📋 ✓</span>'
+          :'<span class="badge bdg-grey">📋 en attente</span>'}
+        ${d.honoraire_recu==='OUI' ? '<span class="badge bdg-grn">💰 ✓</span>' : ''}
+        ${d.convocation==='OUI' && d.etat_convocation==='Non envoyées'
+          ? '<span class="badge bdg-orng">📩 à envoyer</span>' : ''}
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════════════
+// DÉTAIL
+// ════════════════════════════════════════════════════════════════
+async function openDetail(numero) {
+  prevPage = curPage;
+  goTo('detail');
+  document.getElementById('detail-content').innerHTML = '<div class="spinner"></div>';
+  try {
+    const d = await api({action:'get', numero});
+    if (d.error) throw new Error(d.error);
+    renderDetail(d);
+  } catch(e) {
+    document.getElementById('detail-content').innerHTML =
+      `<div class="empty"><span class="ei">❌</span><p>${e.message}</p></div>`;
+  }
+}
+
+function renderDetail(d) {
+  const locked = d.rapport_depose !== 'OUI';
+  const sc     = d.statut === 'HORS DÉLAI' ? 'red'  :
+                 d.statut === 'URGENT'      ? 'yel'  :
+                 d.statut === 'CLÔTURÉ'     ? 'grey' : 'grn';
+  const joursSign = d.jours_restants > 0 ? `+${d.jours_restants}j` : `${d.jours_restants}j`;
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-hdr">
+      <h2>${d.numero}</h2>
+      <p style="color:${tribColor(d.tribunal)};font-weight:700">${d.tribunal}</p>
+      <div style="margin-top:10px">${statusBadge(d)}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">📅 Dates</div>
+      <div class="d-row">
+        <span class="d-lbl">Réception</span>
+        <span class="d-val">${fmtDate(d.date_reception)}</span>
+      </div>
+      <div class="d-row">
+        <span class="d-lbl">Échéance</span>
+        <span class="d-val">${fmtDate(d.date_echeance)}</span>
+      </div>
+      <div class="d-row">
+        <span class="d-lbl">Jours restants</span>
+        <span class="d-val ${sc}">${joursSign}</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">📋 Rapport & Honoraire</div>
+      <div class="toggle-row" onclick="patchDossier('${d.numero}','rapport_depose','${d.rapport_depose==='OUI'?'NON':'OUI'}')">
+        <div>
+          <div class="lbl">Rapport déposé</div>
+          <div class="sub">${d.rapport_depose==='OUI' ? 'Déposé au tribunal' : 'En attente de dépôt'}</div>
+        </div>
+        <div class="sw ${d.rapport_depose==='OUI'?'on':''}"></div>
+      </div>
+
+      ${locked
+        ? `<div class="locked-msg">🔒 Honoraire verrouillé — déposez d'abord le rapport</div>`
+        : `<div class="d-row">
+             <span class="d-lbl">Montant</span>
+             <span class="d-val">${fmtMoney(d.honoraire)}</span>
+           </div>
+           <div class="toggle-row" onclick="patchDossier('${d.numero}','honoraire_recu','${d.honoraire_recu==='OUI'?'NON':'OUI'}')">
+             <div>
+               <div class="lbl">Honoraire reçu</div>
+               <div class="sub">${d.honoraire_recu==='OUI' ? 'Encaissé ✓' : 'Non encore encaissé'}</div>
+             </div>
+             <div class="sw ${d.honoraire_recu==='OUI'?'on':''}"></div>
+           </div>
+           ${d.honoraire_recu!=='OUI'
+             ? `<button class="btn btn-grn" style="margin-top:10px"
+                  onclick="patchDossier('${d.numero}','honoraire_recu','OUI')">
+                  💰 Marquer honoraire reçu maintenant
+                </button>`
+             : ``
+           }`
+      }
+    </div>
+
+    ${d.convocation === 'OUI' ? `
+    <div class="card">
+      <div class="card-hdr">📩 Convocations</div>
+      <div class="toggle-row"
+           onclick="patchDossier('${d.numero}','etat_convocation','${d.etat_convocation==='Envoyées'?'Non envoyées':'Envoyées'}')">
+        <div>
+          <div class="lbl">Convocations envoyées</div>
+          <div class="sub">${d.etat_convocation || 'Non défini'}</div>
+        </div>
+        <div class="sw ${d.etat_convocation==='Envoyées'?'on':''}"></div>
+      </div>
+    </div>` : ''}
+
+    <div class="card">
+      <div class="card-hdr">✏️ Modifier</div>
+      ${!locked
+        ? `<button class="btn btn-orng" onclick="editHonoraire('${d.numero}',${d.honoraire||0})">
+             ✏️ Modifier montant honoraire
+           </button>`
+        : ''}
+      <button class="btn btn-blue" onclick="editObs('${d.numero}',\`${(d.observations||'').replace(/`/g,'\\`')}\`)">
+        📝 Modifier observations
+      </button>
+    </div>
+
+    ${d.observations ? `
+    <div class="card">
+      <div class="card-hdr">📝 Observations</div>
+      <p style="font-size:13px;color:var(--txt);line-height:1.6">${d.observations}</p>
+    </div>` : ''}
+
+    <div class="d-row" style="padding:8px 0">
+      <span class="d-lbl" style="font-size:10px">Dernière modif.</span>
+      <span class="d-val" style="font-size:10px;font-weight:400">${fmtDate(d.date_modification)}</span>
+    </div>
+  `;
+}
+
+async function patchDossier(numero, field, value) {
+  try {
+    const d = await api(null, {action:'update', numero, [field]: value});
+    if (d.error) { toast('❌ ' + d.error, 'err'); return; }
+    toast('✅ Mis à jour', 'ok');
+    renderDetail(d.dossier || d);
+  } catch { toast('❌ Erreur réseau', 'err'); }
+}
+
+function editHonoraire(numero, current) {
+  const val = prompt('Montant honoraire (MAD) :', current);
+  if (val === null) return;
+  const n = parseFloat(val);
+  if (isNaN(n) || n < 0) { toast('Montant invalide', 'err'); return; }
+  patchDossier(numero, 'honoraire', n);
+}
+
+function editObs(numero, current) {
+  const val = prompt('Observations :', current);
+  if (val === null) return;
+  patchDossier(numero, 'observations', val);
+}
+
+// ════════════════════════════════════════════════════════════════
+// RECHERCHE
+// ════════════════════════════════════════════════════════════════
+let srchTimer;
+function onSearch() {
+  clearTimeout(srchTimer);
+  srchTimer = setTimeout(doSearch, 500);
+}
+
+async function doSearch() {
+  const q = document.getElementById('srch-input').value.trim();
+  const el = document.getElementById('srch-result');
+  if (!q) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="spinner"></div>';
+  try {
+    const d = await api({action:'get', numero:q});
+    if (d.error) {
+      el.innerHTML = `<div class="empty"><span class="ei">🔍</span><p>Dossier "${q}" non trouvé</p></div>`;
+      return;
+    }
+    const locked = d.rapport_depose !== 'OUI';
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-hdr">Résultat</div>
+        <div class="d-row">
+          <span class="d-lbl">Numéro</span>
+          <span class="d-val" style="color:var(--nav);font-size:15px">${d.numero}</span>
+        </div>
+        <div class="d-row">
+          <span class="d-lbl">Tribunal</span>
+          <span class="d-val" style="color:${tribColor(d.tribunal)}">${d.tribunal}</span>
+        </div>
+        <div class="d-row">
+          <span class="d-lbl">Statut</span>
+          <span class="d-val">${statusBadge(d)}</span>
+        </div>
+        <div class="d-row">
+          <span class="d-lbl">Rapport</span>
+          <span class="d-val ${d.rapport_depose==='OUI'?'grn':'red'}">
+            ${d.rapport_depose==='OUI'?'✅ Déposé':'❌ Non déposé'}
+          </span>
+        </div>
+        <div class="d-row">
+          <span class="d-lbl">Honoraire</span>
+          <span class="d-val">${locked ? '🔒 Verrouillé' : fmtMoney(d.honoraire)}</span>
+        </div>
+        <div class="d-row">
+          <span class="d-lbl">Honoraire reçu</span>
+          <span class="d-val ${d.honoraire_recu==='OUI'?'grn':'red'}">
+            ${d.honoraire_recu==='OUI'?'✅ Oui':'❌ Non'}
+          </span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+          <button class="btn btn-nav" onclick="openDetail('${d.numero}')">
+            📂 Ouvrir le dossier
+          </button>
+          ${d.rapport_depose!=='OUI'
+            ?`<button class="btn btn-blue" onclick="srchPatch('${d.numero}','rapport_depose','OUI')">
+                📋 Marquer rapport déposé
+              </button>`:''}
+          ${!locked && d.honoraire_recu!=='OUI'
+            ?`<button class="btn btn-grn" onclick="srchPatch('${d.numero}','honoraire_recu','OUI')">
+                💰 Marquer honoraire reçu
+              </button>`:''}
+        </div>
+      </div>`;
+  } catch {
+    el.innerHTML = '<div class="empty"><span class="ei">📡</span><p>Serveur inaccessible</p></div>';
+  }
+}
+
+async function srchPatch(numero, field, value) {
+  try {
+    const d = await api(null, {action:'update', numero, [field]:value});
+    if (d.error) { toast('❌ ' + d.error, 'err'); return; }
+    toast('✅ Mis à jour !', 'ok');
+    setTimeout(doSearch, 600);
+  } catch { toast('❌ Erreur', 'err'); }
+}
+
+// ════════════════════════════════════════════════════════════════
+// NOUVEAU DOSSIER
+// ════════════════════════════════════════════════════════════════
+function autoEch() {
+  const rec = document.getElementById('n-rec').value;
+  if (!rec) return;
+  const d = new Date(rec);
+  d.setDate(d.getDate() + 15);
+  document.getElementById('n-ech').value = d.toISOString().split('T')[0];
+}
+
+function toggleConvField() {
+  const v = document.getElementById('n-conv').value;
+  document.getElementById('n-conv-etat-grp').style.display = v==='OUI' ? 'block' : 'none';
+}
+
+async function submitNew() {
+  const numero   = document.getElementById('n-num').value.trim();
+  const tribunal = document.getElementById('n-trib').value;
+  const dateRec  = document.getElementById('n-rec').value;
+  const dateEch  = document.getElementById('n-ech').value;
+  const honoraire= parseFloat(document.getElementById('n-hon').value)||0;
+  const conv     = document.getElementById('n-conv').value;
+  const etatConv = document.getElementById('n-conv-etat').value;
+  const obs      = document.getElementById('n-obs').value.trim();
+
+  if (!numero)   { toast('Numéro requis', 'err'); return; }
+  if (!tribunal) { toast('Choisissez un tribunal', 'err'); return; }
+  if (!dateRec)  { toast('Date de réception requise', 'err'); return; }
+
+  const btn = document.querySelector('#page-nouveau .btn-grn');
+  btn.disabled = true;
+  btn.textContent = 'Enregistrement...';
+
+  try {
+    const d = await api(null, {
+      action:'add', numero, tribunal,
+      date_reception:dateRec, date_echeance:dateEch,
+      honoraire, convocation:conv,
+      etat_convocation:etatConv, observations:obs
+    });
+    if (d.error) { toast('❌ ' + d.error, 'err'); return; }
+    toast(`✅ Dossier ${numero} enregistré !`, 'ok');
+    resetNew();
+    setTimeout(() => goTo('dossiers'), 1200);
+  } catch { toast('❌ Erreur réseau', 'err'); }
+  finally { btn.disabled=false; btn.innerHTML='<span class="btn-icon">✅</span> Enregistrer'; }
+}
+
+function resetNew() {
+  ['n-num','n-hon','n-obs'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('n-trib').value = '';
+  document.getElementById('n-conv').value = 'NON';
+  document.getElementById('n-conv-etat-grp').style.display = 'none';
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('n-rec').value = today;
+  autoEch();
+}
+
+// ════════════════════════════════════════════════════════════════
+// SYNTHÈSE
+// ════════════════════════════════════════════════════════════════
+async function loadSynthese() {
+  document.getElementById('synthese-content').innerHTML = '<div class="spinner"></div>';
+  try {
+    const data = await api({action:'synthese'});
+    const g = data.global;
+    const pt = data.par_tribunal;
+
+    const tribStyles = {
+      'TPI Sefrou':  {bg:'#e8eaf6',color:'#3949ab'},
+      'TPI Fès':     {bg:'#fff3e0',color:'#e65100'},
+      'TPI Taza':    {bg:'#e8f5e9',color:'#1b5e20'},
+      'TPI Guercif': {bg:'#f3e5f5',color:'#6a1b9a'},
+    };
+
+    const tribCards = Object.entries(pt).map(([t, s]) => {
+      const ts = tribStyles[t] || {bg:'#f0f0f0',color:'#333'};
+      return `
+        <div class="trib-card" style="border-left:4px solid ${ts.color}">
+          <div class="trib-card-hdr" style="color:${ts.color}">🏛 ${t}</div>
+          <div class="trib-grid">
+            <div class="trib-kpi" style="background:${ts.bg}">
+              <div class="v" style="color:${ts.color}">${s.total}</div>
+              <div class="l">Total</div>
+            </div>
+            <div class="trib-kpi" style="background:#ffebee">
+              <div class="v" style="color:var(--red)">${s.hors_delai}</div>
+              <div class="l">Hors délai</div>
+            </div>
+            <div class="trib-kpi" style="background:#e8f5e9">
+              <div class="v" style="color:var(--grn)">${s.rapports_deposes}</div>
+              <div class="l">Rapports</div>
+            </div>
+            <div class="trib-kpi" style="background:#e3f0ff">
+              <div class="v" style="color:var(--blue);font-size:15px">
+                ${Number(s.honoraires_recus).toLocaleString('fr-FR')}<br>
+                <span style="font-size:10px">MAD</span>
+              </div>
+              <div class="l">Honoraires</div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    document.getElementById('synthese-content').innerHTML = `
+      <div class="hero">
+        <h2>📊 Synthèse globale</h2>
+        <p>${g.total} dossiers au total</p>
+      </div>
+      <div class="kpi-grid" style="margin-bottom:14px">
+        <div class="kpi kpi-navy"><div class="v">${g.total}</div><div class="l">Total</div></div>
+        <div class="kpi kpi-red"><div class="v">${g.hors_delai}</div><div class="l">Hors délai</div></div>
+        <div class="kpi kpi-grn"><div class="v">${g.rapports_deposes}</div><div class="l">Rapports</div></div>
+        <div class="kpi kpi-yel"><div class="v">${g.urgents}</div><div class="l">Urgents</div></div>
+        <div class="kpi kpi-purp"><div class="v">${g.finalises}</div><div class="l">Finalisés</div></div>
+        <div class="kpi kpi-teal"><div class="v">${g.taux_finalisation}%</div><div class="l">Taux</div></div>
+      </div>
+      <div class="card" style="text-align:center;padding:12px">
+        <div style="font-size:11px;color:var(--sub);margin-bottom:4px">Honoraires reçus total</div>
+        <div style="font-size:26px;font-weight:900;color:var(--grn)">
+          ${Number(g.honoraires_recus).toLocaleString('fr-FR')} MAD
+        </div>
+      </div>
+      ${tribCards}
+      <button class="btn btn-ghost" onclick="loadSynthese()" style="margin-top:4px">
+        🔄 Actualiser
+      </button>
+    `;
+  } catch {
+    document.getElementById('synthese-content').innerHTML =
+      '<div class="empty"><span class="ei">📡</span><p>Serveur inaccessible</p></div>';
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════════════════════
+function saveConfig() {
+  const url = document.getElementById('cfg-url').value.trim();
+  if (!url) { toast('URL requise', 'err'); return; }
+  GAS_URL = url;
+  localStorage.setItem('gas_url', url);
+  toast('✅ URL enregistrée', 'ok');
+  checkConn();
+}
+
+async function testCfg() {
+  const url = document.getElementById('cfg-url').value.trim();
+  if (!url) { toast('Entrez l\'URL d\'abord', 'err'); return; }
+  GAS_URL = url;
+  const el = document.getElementById('cfg-test');
+  el.innerHTML = '<div class="spinner"></div>';
+  try {
+    const d = await api({action:'ping'});
+    el.innerHTML = `<div class="alert alert-grn">✅ Connexion réussie — ${d.server||'OK'}</div>`;
+    saveConfig();
+  } catch {
+    el.innerHTML = `<div class="alert alert-red">❌ Connexion échouée — Vérifiez l'URL et les droits d'accès</div>`;
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Restore config
+  document.getElementById('cfg-url').value = GAS_URL;
+  // Init form
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('n-rec').value = today;
+  autoEch();
+  // Connect
+  checkConn();
+  setInterval(checkConn, 60000);
+  // Load accueil
+  loadAccueil();
+});
+</script>
+</body>
+</html>
